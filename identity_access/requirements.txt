@@ -1,0 +1,4 @@
+Flask==2.3.3
+PyJWT==2.8.0
+prometheus-client==0.17.1
+gunicorn==21.2.0

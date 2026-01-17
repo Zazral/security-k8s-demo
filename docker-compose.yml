@@ -1,0 +1,97 @@
+version: '3.8'
+
+services:
+  # API Gateway
+  api-gateway:
+    build:
+      context: ./api_gateway
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - LOG_SERVICE_URL=http://logging-analytics:5003
+      - IAM_SERVICE_URL=http://identity-access:5002
+      - POLICY_SERVICE_URL=http://policy-management:5001
+    depends_on:
+      - identity-access
+      - policy-management
+      - logging-analytics
+    networks:
+      - microservices-net
+
+  # Policy Management Service (⭐ ГЛАВНЫЙ)
+  policy-management:
+    build:
+      context: ./policy_management
+      dockerfile: Dockerfile
+    ports:
+      - "5001:5001"
+    environment:
+      - PORT=5001
+      - LOG_SERVICE_URL=http://logging-analytics:5003
+    depends_on:
+      - logging-analytics
+    networks:
+      - microservices-net
+
+  # Identity & Access Service
+  identity-access:
+    build:
+      context: ./identity_access
+      dockerfile: Dockerfile
+    ports:
+      - "5002:5002"
+    environment:
+      - PORT=5002
+      - SECRET_KEY=your-secret-key-change-in-production
+    networks:
+      - microservices-net
+
+  # Logging & Analytics Service
+  logging-analytics:
+    build:
+      context: ./logging_analytics
+      dockerfile: Dockerfile
+    ports:
+      - "5003:5003"
+    environment:
+      - PORT=5003
+      - MAX_LOGS=10000
+    networks:
+      - microservices-net
+
+  # Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    networks:
+      - microservices-net
+
+  # Grafana
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SECURITY_ADMIN_USER=admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+    networks:
+      - microservices-net
+
+networks:
+  microservices-net:
+    driver: bridge
+
+volumes:
+  prometheus-data:
+  grafana-data:

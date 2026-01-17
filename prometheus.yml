@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'api-gateway'
+    static_configs:
+      - targets: ['api-gateway.security-pattern.svc.cluster.local:8080']
+  - job_name: 'policy-management'
+    static_configs:
+      - targets: ['policy-management.security-pattern.svc.cluster.local:8080']
+  - job_name: 'identity-access'
+    static_configs:
+      - targets: ['identity-access.security-pattern.svc.cluster.local:8080']
+  - job_name: 'logging-analytics'
+    static_configs:
+      - targets: ['logging-analytics.security-pattern.svc.cluster.local:8080']

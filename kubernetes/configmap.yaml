@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: security-pattern
+data:
+  DATABASE_URL: "sqlite:///app.db"
+  SECRET_KEY: "your-secret-key-here"
+  LOG_LEVEL: "INFO"
+
